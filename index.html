@@ -1,1 +1,1632 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>COREFIT — Rəsmi Mağaza</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            warmbg: '#FAF4F0',
+            beige: '#F7ECE4',
+            espresso: '#3D2E27',
+            espressodark: '#2A211D',
+            borderwarm: '#E8DDD5',
+            crimson: '#B91C1C'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Strict mobile lock: no zoom, no horizontal shift */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+      width: 100%;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
+      -webkit-text-size-adjust: 100%;
+      font-family: 'Inter', sans-serif;
+      background-color: #EFE7E2;
+      color: #2A211D;
+      margin: 0;
+      padding: 0;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .birbank-card {
+      background: linear-gradient(135deg, #D91A34 0%, #9E0E23 58%, #5E0714 100%);
+    }
+    /* Horizontal scroll strictly contained inside carousels */
+    .horizontal-track {
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center antialiased">
 
+  <!-- Toast Container (No alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Mobile Shell (max-width: 480px) -->
+  <div id="app-shell" class="w-full max-w-[480px] bg-white min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- ===================================================== -->
+    <!-- VIEW 1: MAIN PRODUCT PAGE                             -->
+    <!-- ===================================================== -->
+    <div id="view-product" class="flex flex-col flex-1 w-full">
+
+      <!-- 1. Top Announcement Bar -->
+      <div class="bg-beige text-espressodark text-xs font-semibold text-center py-2.5 px-4 border-b border-borderwarm">
+        Bu günə özəl pulsuz çatdırılma 🇦🇿
+      </div>
+
+      <!-- 2. Sticky Header -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-100 px-4 py-3 flex items-center justify-between">
+        <button id="btn-menu-open" aria-label="Menyu" class="p-2 -ml-2 rounded-xl hover:bg-warmbg text-espressodark transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <a href="#top" class="text-xl font-black tracking-tight text-espressodark">
+          COREFIT™
+        </a>
+
+        <div class="flex items-center gap-1">
+          <!-- Discreet Admin Lock Icon -->
+          <button id="btn-admin-open" aria-label="Admin Panel" title="Admin Panel" class="relative p-2 rounded-xl hover:bg-warmbg text-stone-400 hover:text-espressodark transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span id="admin-unread-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-crimson rounded-full ring-2 ring-white"></span>
+          </button>
+
+          <!-- Cart Icon -->
+          <button id="btn-cart-open" aria-label="Səbət" class="relative p-2 -mr-1 rounded-xl hover:bg-warmbg text-espressodark transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span id="cart-badge" class="hidden absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 bg-crimson text-white text-[10px] font-bold rounded-full flex items-center justify-center">1</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="top" class="flex-1">
+
+        <!-- 3. Product Image Gallery (7 Visuals + Swipe + Thumbnails) -->
+        <section class="bg-warmbg">
+          <div id="gallery-touch-area" class="relative w-full aspect-square overflow-hidden bg-espressodark select-none">
+            <div id="gallery-main" class="w-full h-full"></div>
+
+            <button id="gallery-prev" aria-label="Əvvəlki" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-espressodark shadow-md flex items-center justify-center font-bold transition">
+              ‹
+            </button>
+            <button id="gallery-next" aria-label="Növbəti" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-espressodark shadow-md flex items-center justify-center font-bold transition">
+              ›
+            </button>
+
+            <div id="gallery-counter" class="absolute bottom-3 right-3 bg-black/55 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+              1 / 7
+            </div>
+          </div>
+
+          <div id="gallery-thumbs" class="horizontal-track flex gap-2 p-3 overflow-x-auto no-scrollbar bg-white border-b border-stone-100"></div>
+        </section>
+
+        <!-- 4. Rating (4.8 / 5 ONLY), Title & Price -->
+        <section class="px-4 pt-4 pb-3">
+          <div class="flex items-center gap-2 mb-1.5">
+            <div class="flex text-amber-500 text-sm tracking-tight">★★★★★</div>
+            <span class="text-xs font-extrabold text-espressodark">4.8 / 5</span>
+          </div>
+
+          <h1 id="product-title" class="text-2xl font-black text-espressodark tracking-tight mb-2">
+            COREFIT
+          </h1>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="display-price" class="text-2xl font-extrabold text-crimson">49.99 ₼</span>
+            <span id="display-old-price" class="text-base text-stone-400 line-through font-medium">69.99 ₼</span>
+            <span id="display-discount-badge" class="bg-espresso text-white text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wide">
+              29% ENDİRİM
+            </span>
+          </div>
+        </section>
+
+        <!-- 5. Short Description & Key Benefits -->
+        <section class="px-4 pb-4 border-b border-stone-100">
+          <p id="product-desc" class="text-sm text-stone-600 leading-relaxed mb-3.5">
+            COREFIT kişilərdə qarın əzələsi formalaşdırmaq, qadınlarda isə artıq piylərdən azad olub beli incəltmək üçün hazırlanmış naqilsiz və tam zərərsiz forma sistemidir.
+          </p>
+
+          <ul class="space-y-2 text-sm text-espressodark font-medium">
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-espresso text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
+              <span>Gündəlik 1 saat istifadə ilə effektiv nəticə</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-espresso text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
+              <span>Naqilsiz və USB ilə rahat şarj</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-espresso text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
+              <span>Dərmansız və tam zərərsiz, heç bir əks təsiri yoxdur</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-espresso text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
+              <span>Kişilərdə qarın əzələsi, qadınlarda incə bel üçün</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 6. Package Selection (NO countdown timer) -->
+        <section id="packages-section" class="px-4 py-5">
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <div class="h-px bg-stone-200 flex-1"></div>
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Paket Seçimi</span>
+            <div class="h-px bg-stone-200 flex-1"></div>
+          </div>
+
+          <div id="package-list" class="space-y-3"></div>
+
+          <!-- 7. Primary CTA & Trust Icons -->
+          <button id="btn-add-to-cart" class="mt-5 w-full bg-espresso hover:bg-espressodark active:scale-[0.99] text-white font-bold text-base py-4 rounded-full shadow-lg shadow-espresso/25 transition flex items-center justify-center gap-2">
+            <span>SƏBƏTƏ ƏLAVƏ ET</span>
+            <span id="cta-price-tag" class="bg-white/15 px-2.5 py-0.5 rounded-full text-sm">49.99 ₼</span>
+          </button>
+
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-stone-100 text-center">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-9 h-9 rounded-xl bg-warmbg flex items-center justify-center text-espresso">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-semibold text-espressodark">Pulsuz Çatdırılma</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-9 h-9 rounded-xl bg-warmbg flex items-center justify-center text-espresso">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-semibold text-espressodark">60 Gün Zəmanət</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-9 h-9 rounded-xl bg-warmbg flex items-center justify-center text-espresso">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-semibold text-espressodark">7/24 Dəstək</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Accordion Info Blocks -->
+        <section id="info-section" class="px-4 py-2">
+          <div id="info-accordion" class="divide-y divide-stone-200 border-t border-b border-stone-200"></div>
+        </section>
+
+        <!-- 9. Compact Horizontal Swipeable Customer Reviews Carousel (6 Reviews, 4.0-5.0) -->
+        <section id="reviews-section" class="py-6">
+          <div class="px-4 flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-espressodark">Müştəri Rəyləri</h2>
+              <p class="text-[11px] text-stone-500">Sağa-sola sürüşdürərək oxuyun</p>
+            </div>
+            <span class="text-xs font-extrabold text-espresso bg-beige px-2.5 py-1 rounded-full">★ 4.8 / 5</span>
+          </div>
+
+          <div id="reviews-track" class="horizontal-track flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x snap-mandatory"></div>
+
+          <div id="review-dots" class="flex items-center justify-center gap-1.5 mt-3"></div>
+        </section>
+
+        <!-- 10. Warm Beige Lifestyle Section -->
+        <section class="bg-beige px-5 py-8 text-center">
+          <h2 class="text-2xl font-extrabold text-espressodark mb-2">Vaxt İtirmədən Formada Qal</h2>
+          <p class="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto mb-7">
+            COREFIT gündəlik həyatınıza tam uyğunlaşır. Harada olmağınızdan asılı olmayaraq gündəlik 1 saat rahat istifadə edin.
+          </p>
+
+          <div class="space-y-6">
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-2">💼</div>
+              <h3 class="text-sm font-bold text-espressodark mb-1">İşdə</h3>
+              <p class="text-xs text-stone-600 max-w-[260px]">İdman zalına vaxt tapmadığınız günlərdə masa arxasında belə formanızı qoruyun.</p>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-2">🏠</div>
+              <h3 class="text-sm font-bold text-espressodark mb-1">Evdə</h3>
+              <p class="text-xs text-stone-600 max-w-[260px]">Ev işləri görərkən və ya gündəlik məşğuliyyətlər zamanı əlavə vaxt itirmədən istifadə edin.</p>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl mb-2">🛋️</div>
+              <h3 class="text-sm font-bold text-espressodark mb-1">İstirahətdə</h3>
+              <p class="text-xs text-stone-600 max-w-[260px]">Kitab oxuyarkən, film izləyərkən və ya dincələrkən gündəlik 1 saat rahat istifadə.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. FAQ Accordion -->
+        <section id="faq-section" class="px-4 py-8 bg-white">
+          <div class="text-center mb-5">
+            <h2 class="text-xl font-extrabold text-espressodark">Tez-tez Verilən Suallar</h2>
+            <p class="text-xs text-stone-500 mt-1">Sualınız var? Sizə kömək etmək üçün buradayıq.</p>
+          </div>
+          <div id="faq-accordion" class="divide-y divide-stone-200 border-t border-b border-stone-200"></div>
+        </section>
+
+        <!-- 12. Bottom Promotional Visual Block: CoreFit Nədir? -->
+        <section id="corefit-nedir-section" class="px-4 pb-8 pt-2 bg-white">
+          <div id="bottom-banner-slot" class="rounded-3xl overflow-hidden border border-borderwarm shadow-md"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-warmbg border-t border-borderwarm px-4 py-6 text-center">
+          <div class="text-lg font-black text-espressodark mb-1">COREFIT™</div>
+          <p class="text-xs text-stone-500 mb-3">corefit.az • Bütün hüquqlar qorunur © 2026</p>
+          <button id="btn-footer-admin" class="text-[11px] text-stone-400 hover:text-espresso underline">
+            Admin Panelinə Giriş
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 2: DEDICATED FULL-SCREEN CHECKOUT / CART PANEL   -->
+    <!-- ===================================================== -->
+    <div id="view-checkout" class="hidden flex flex-col flex-1 w-full bg-warmbg min-h-screen animate-fade">
+      <!-- Native-style Top Bar -->
+      <header class="sticky top-0 z-30 bg-white border-b border-borderwarm px-4 py-3.5 flex items-center justify-between">
+        <button id="btn-checkout-back" type="button" class="flex items-center gap-1.5 text-sm font-bold text-espresso hover:text-espressodark py-1 pr-2">
+          <span>←</span>
+          <span>Geri qayıt</span>
+        </button>
+        <h1 class="text-sm font-extrabold text-espressodark">Sifarişin Rəsmiləşdirilməsi</h1>
+        <div class="w-14"></div>
+      </header>
+
+      <!-- Checkout Form Content -->
+      <div id="checkout-form-view" class="p-4 space-y-4 flex-1">
+
+        <!-- Step 1: Order Summary Card with Quantity +/- -->
+        <div class="bg-white rounded-2xl p-4 border border-borderwarm shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-stone-400">1. Sifariş Xülasəsi</span>
+            <span id="checkout-discount-pill" class="hidden text-[10px] font-bold bg-crimson/10 text-crimson px-2 py-0.5 rounded-full"></span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p id="cart-summary-name" class="text-sm font-extrabold text-espressodark">COREFIT — 1 Ədəd</p>
+              <p class="text-[11px] text-stone-500 mt-0.5">Pulsuz çatdırılma • 60 Gün Zəmanət</p>
+            </div>
+
+            <!-- Quantity Adjuster -->
+            <div class="flex items-center gap-2 bg-warmbg border border-borderwarm rounded-xl p-1">
+              <button id="btn-qty-minus" type="button" class="w-7 h-7 rounded-lg bg-white text-espressodark font-extrabold flex items-center justify-center shadow-xs">−</button>
+              <span id="checkout-qty-val" class="w-5 text-center text-sm font-extrabold text-espressodark">1</span>
+              <button id="btn-qty-plus" type="button" class="w-7 h-7 rounded-lg bg-white text-espressodark font-extrabold flex items-center justify-center shadow-xs">+</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-600">Yekun Məbləğ:</span>
+            <span id="cart-summary-total" class="text-xl font-black text-crimson">49.99 ₼</span>
+          </div>
+        </div>
+
+        <!-- Step 2: Delivery Information Form -->
+        <div class="bg-white rounded-2xl p-4 border border-borderwarm shadow-xs space-y-3">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-stone-400">2. Çatdırılma Məlumatları</span>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-espressodark mb-1">Ad *</label>
+              <input id="input-firstname" type="text" placeholder="Məs: Elvin" class="req-field w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm focus:outline-none focus:border-espresso" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-espressodark mb-1">Soyad *</label>
+              <input id="input-lastname" type="text" placeholder="Məs: Məmmədov" class="req-field w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm focus:outline-none focus:border-espresso" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-espressodark mb-1">Şəhər *</label>
+            <select id="input-city" class="w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm bg-white focus:outline-none focus:border-espresso">
+              <option value="Bakı">Bakı</option>
+              <option value="Sumqayıt">Sumqayıt</option>
+              <option value="Gəncə">Gəncə</option>
+              <option value="Mingəçevir">Mingəçevir</option>
+              <option value="Lənkəran">Lənkəran</option>
+              <option value="Digər">Digər</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-espressodark mb-1">Rayon / Qəsəbə *</label>
+            <input id="input-district" type="text" placeholder="Məs: Nizami rayonu" class="req-field w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm focus:outline-none focus:border-espresso" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-espressodark mb-1">Küçə, bina, blok, mərtəbə, mənzil *</label>
+            <input id="input-street" type="text" placeholder="Məs: Q. Qarayev pr. 45, blok 2, mərtəbə 5, mənzil 18" class="req-field w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm focus:outline-none focus:border-espresso" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-espressodark mb-1">Telefon nömrəsi (+994) *</label>
+            <input id="input-phone" type="tel" placeholder="+994 50 123 45 67" class="req-field w-full px-3 py-2.5 rounded-xl border border-borderwarm text-sm focus:outline-none focus:border-espresso" />
+          </div>
+        </div>
+
+        <!-- Step 3: Compact Birbank Card Visual -->
+        <div class="bg-white rounded-2xl p-4 border border-borderwarm shadow-xs space-y-2.5">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-stone-400">3. Birbank Ödəniş Kartı</span>
+          <p class="text-[11px] text-stone-500">Yekun məbləği aşağıdakı Birbank kartına köçürün və qəbzi növbəti bölmədə yükləyin.</p>
+
+          <div class="birbank-card rounded-2xl p-3.5 text-white shadow-md relative overflow-hidden">
+            <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-white/10"></div>
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-md bg-white text-crimson font-black text-xs flex items-center justify-center">B</span>
+                <span class="text-xs font-bold tracking-wide">Birbank</span>
+              </div>
+              <span id="birbank-card-label" class="text-[10px] text-white/85 font-medium">COREFIT Rəsmi Hesab</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-black/20 rounded-xl px-3 py-2">
+              <span id="birbank-card-number" class="font-mono text-sm font-bold tracking-wider select-all">
+                4169 7388 1234 5678
+              </span>
+              <button id="btn-copy-card" type="button" class="shrink-0 bg-white text-crimson hover:bg-stone-100 text-[11px] font-bold px-2.5 py-1 rounded-lg transition">
+                Kopyala
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Mandatory Receipt Upload -->
+        <div class="bg-white rounded-2xl p-4 border border-borderwarm shadow-xs space-y-3">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-stone-400">4. Ödəniş Qəbzi *</span>
+
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-stone-300 hover:border-espresso bg-warmbg/70 rounded-2xl p-4 cursor-pointer transition text-center">
+            <input id="input-receipt" type="file" accept="image/*,.pdf" class="hidden" />
+            <div id="receipt-empty-state" class="flex flex-col items-center">
+              <svg class="w-7 h-7 text-espresso mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span class="text-xs font-bold text-espressodark">Ödəniş qəbzini yükləyin (Şəkil / PDF)</span>
+              <span class="text-[11px] text-stone-500 mt-0.5">Qəbz yüklənmədən sifariş tamamlana bilməz</span>
+            </div>
+            <div id="receipt-preview-state" class="hidden w-full flex items-center gap-3 text-left">
+              <img id="receipt-thumb" src="" alt="Qəbz" class="w-12 h-12 rounded-xl object-cover border border-stone-200 bg-white" />
+              <div class="flex-1 min-w-0">
+                <p id="receipt-filename" class="text-xs font-bold text-espressodark truncate">qebz.jpg</p>
+                <p class="text-[11px] text-emerald-700 font-semibold">✓ Qəbz yükləndi</p>
+              </div>
+              <button id="btn-remove-receipt" type="button" class="text-xs text-crimson font-bold px-2 py-1 rounded-lg hover:bg-red-50">Sil</button>
+            </div>
+          </label>
+
+          <p class="text-[11px] text-stone-600 bg-warmbg border border-borderwarm rounded-xl p-3 leading-relaxed">
+            Sifariş tamamlandıqdan sonra məhsulunuz yola çıxacaq və sizə bu haqda məlumat veriləcək.
+          </p>
+
+          <!-- Submit Button (Visually disabled until valid) -->
+          <button id="btn-complete-order" type="button" disabled class="w-full bg-espresso text-white font-bold py-4 rounded-full text-sm shadow-lg transition disabled:opacity-45 disabled:cursor-not-allowed">
+            SİFARİŞİ TAMAMLA
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 5: Dedicated Order Confirmation Screen (NO WhatsApp Redirect) -->
+      <div id="checkout-success-view" class="hidden p-5 flex-1 flex flex-col justify-center text-center space-y-5 animate-fade">
+        <div class="bg-white rounded-3xl p-6 border border-borderwarm shadow-sm space-y-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-3xl font-bold">
+            ✓
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-espressodark">Sifarişiniz qəbul olundu!</h2>
+            <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
+              Sifariş tamamlandıqdan sonra məhsulunuz yola çıxacaq və sizə bu haqda məlumat veriləcək.
+            </p>
+          </div>
+
+          <div class="bg-beige border border-borderwarm rounded-2xl p-4">
+            <p class="text-xs font-semibold text-stone-600 mb-1">Sifariş Nömrəniz:</p>
+            <div class="flex items-center justify-center gap-2">
+              <span id="confirmed-order-number" class="text-3xl font-black text-espresso tracking-wide">#1001</span>
+              <button id="btn-copy-order-num" type="button" class="text-[11px] bg-white px-2.5 py-1 rounded-lg font-bold text-espressodark border border-borderwarm">Kopyala</button>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-2">
+              Sifarişinizi yoxlamaq üçün bu nömrəni yadda saxlayın.
+            </p>
+          </div>
+
+          <div id="confirmed-summary-box" class="text-left bg-warmbg rounded-2xl p-3.5 text-xs text-stone-700 space-y-1 border border-borderwarm"></div>
+
+          <button id="btn-return-store" type="button" class="w-full bg-espresso hover:bg-espressodark text-white font-bold py-3.5 rounded-full text-sm transition">
+            Mağazaya Qayıt
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- VIEW 3: FULL-SCREEN ADMIN PANEL (PIN: 1234)           -->
+    <!-- ===================================================== -->
+    <div id="view-admin" class="hidden flex flex-col flex-1 w-full bg-warmbg min-h-screen animate-fade">
+      <div class="sticky top-0 z-30 bg-espressodark text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-black tracking-wide">COREFIT Admin Panel</h2>
+          <p class="text-[10px] text-stone-300">Bütün dəyişikliklər canlı yenilənir</p>
+        </div>
+        <button id="btn-admin-close" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">Bağla</button>
+      </div>
+
+      <!-- 4 Tabs -->
+      <div class="grid grid-cols-4 bg-white border-b border-stone-200 text-[11px] font-bold">
+        <button data-tab="orders" class="admin-tab py-3 border-b-2 border-espresso text-espresso">
+          Sifarişlər (<span id="admin-orders-count">0</span>)
+        </button>
+        <button data-tab="payment" class="admin-tab py-3 border-b-2 border-transparent text-stone-500">
+          Birbank
+        </button>
+        <button data-tab="images" class="admin-tab py-3 border-b-2 border-transparent text-stone-500">
+          Şəkillər
+        </button>
+        <button data-tab="cms" class="admin-tab py-3 border-b-2 border-transparent text-stone-500">
+          Məzmun
+        </button>
+      </div>
+
+      <div class="flex-1 p-4 space-y-4">
+
+        <!-- TAB 1: ORDERS -->
+        <div id="admin-tab-orders" class="space-y-3">
+          <div id="admin-orders-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: PAYMENT (BIRBANK) -->
+        <div id="admin-tab-payment" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <h3 class="text-sm font-extrabold text-espressodark">Aktiv Birbank Kartı</h3>
+            <p class="text-[11px] text-stone-500">Limit dolduqda kart nömrəsini buradan dəyişin — ödəniş səhifəsində dərhal yenilənir.</p>
+            <div>
+              <label class="block text-xs font-bold mb-1">16 Rəqəmli Kart Nömrəsi</label>
+              <input id="admin-card-number" type="text" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Kart Sahibi / Başlıq</label>
+              <input id="admin-card-label" type="text" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <button id="btn-save-payment" class="w-full bg-espresso text-white font-bold py-2.5 rounded-xl text-xs">
+              Yadda Saxla
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <h3 class="text-sm font-extrabold text-espressodark">WhatsApp / Telegram Bildiriş</h3>
+            <p class="text-[11px] text-stone-500">İstəyə bağlı arxa plan bildiriş webhook URL-i (müştəri WhatsApp-a yönləndirilmir).</p>
+            <div>
+              <label class="block text-xs font-bold mb-1">Admin WhatsApp Nömrəsi</label>
+              <input id="admin-wa-phone" type="tel" placeholder="+994 50 000 00 00" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Webhook URL</label>
+              <input id="admin-webhook-url" type="url" placeholder="https://api.telegram.org/bot.../sendMessage" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            </div>
+            <button id="btn-save-webhook" class="w-full bg-espresso text-white font-bold py-2.5 rounded-xl text-xs">
+              Yadda Saxla
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: IMAGES -->
+        <div id="admin-tab-images" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-espressodark">Məhsul Qalereyası (7 Şəkil)</h3>
+              <label class="bg-beige text-espresso text-[11px] font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                + Toplu Yüklə
+                <input id="admin-add-slide-input" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="admin-images-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-espressodark">Alt Tanıtım ("CoreFit Nədir?")</h3>
+              <label class="bg-beige text-espresso text-[11px] font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                Şəkli Dəyiş
+                <input id="admin-bottom-banner-input" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <p class="text-[11px] text-stone-500">Səhifənin altındakı "CoreFit Nədir?" tanıtım vizualını öz şəklinizlə əvəz edə bilərsiniz.</p>
+          </div>
+        </div>
+
+        <!-- TAB 4: CONTENT & PRICING -->
+        <div id="admin-tab-cms" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <h3 class="text-sm font-extrabold text-espressodark">Başlıq, Təsvir və Qiymətlər</h3>
+            <div>
+              <label class="block text-xs font-bold mb-1">Məhsul Adı</label>
+              <input id="cms-title" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Qısa Təsvir</label>
+              <textarea id="cms-desc" rows="2" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"></textarea>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold mb-1">1 Ədəd (₼)</label>
+                <input id="cms-base-price" type="number" step="0.01" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">Cütlük End. (%)</label>
+                <input id="cms-disc-2" type="number" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">Ailə End. (%)</label>
+                <input id="cms-disc-3" type="number" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs" />
+              </div>
+            </div>
+            <button id="btn-save-cms-pricing" class="w-full bg-espresso text-white font-bold py-2.5 rounded-xl text-xs">
+              Yadda Saxla
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-espressodark">Məlumat Blokları</h3>
+              <button id="btn-add-info-block" class="bg-beige text-espresso text-[11px] font-bold px-2.5 py-1 rounded-lg">+ Yeni Blok</button>
+            </div>
+            <div id="cms-blocks-list" class="space-y-3"></div>
+            <button id="btn-save-blocks" class="w-full bg-espresso text-white font-bold py-2.5 rounded-xl text-xs">
+              Yadda Saxla
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Left Navigation Drawer -->
+  <div id="menu-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="menu-backdrop" class="absolute inset-0 bg-black/45"></div>
+    <div class="relative w-72 max-w-[80vw] bg-white h-full shadow-2xl p-5 flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+        <span class="text-lg font-black text-espressodark">COREFIT™</span>
+        <button id="btn-menu-close" class="p-2 rounded-xl hover:bg-warmbg text-stone-500">✕</button>
+      </div>
+      <nav class="mt-4 flex flex-col gap-1.5 text-sm font-semibold text-espressodark">
+        <a href="#top" class="menu-link px-3 py-2.5 rounded-xl hover:bg-warmbg">Məhsul</a>
+        <a href="#packages-section" class="menu-link px-3 py-2.5 rounded-xl hover:bg-warmbg">Paketlər</a>
+        <a href="#info-section" class="menu-link px-3 py-2.5 rounded-xl hover:bg-warmbg">60 Gün Zəmanət</a>
+        <a href="#reviews-section" class="menu-link px-3 py-2.5 rounded-xl hover:bg-warmbg">Müştəri Rəyləri</a>
+        <a href="#faq-section" class="menu-link px-3 py-2.5 rounded-xl hover:bg-warmbg">Tez-tez Verilən Suallar</a>
+      </nav>
+      <div class="mt-auto pt-4 border-t border-stone-100">
+        <button id="btn-drawer-cart" class="w-full bg-espresso text-white py-3 rounded-xl text-sm font-bold">
+          Səbətə Keç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="admin-pin-backdrop" class="absolute inset-0 bg-black/55"></div>
+    <div class="relative w-full max-w-[340px] bg-white rounded-3xl p-6 shadow-2xl space-y-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-espressodark">Admin Panel Girişi</h3>
+        <button id="btn-pin-close" class="text-stone-400 hover:text-espressodark">✕</button>
+      </div>
+      <p class="text-xs text-stone-500">Daxil olmaq üçün PIN kodu yazın. <span class="font-bold text-espresso">(PIN: 1234)</span></p>
+      <input id="input-admin-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-center text-lg font-bold tracking-widest focus:outline-none focus:border-espresso" />
+      <button id="btn-pin-submit" class="w-full bg-espresso text-white font-bold py-3 rounded-xl text-sm">Daxil Ol</button>
+    </div>
+  </div>
+
+  <!-- Fullsize Receipt Viewer -->
+  <div id="receipt-viewer-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-black/80">
+    <div class="relative max-w-md w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
+        <span id="receipt-viewer-title" class="text-xs font-bold text-espressodark">Ödəniş Qəbzi</span>
+        <button id="btn-close-receipt-viewer" class="text-stone-500 font-bold text-sm px-2">✕</button>
+      </div>
+      <div class="p-3 bg-stone-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+        <img id="receipt-viewer-img" src="" alt="Qəbz" class="max-w-full rounded-lg shadow" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================
+    // 0. STRICT NO-ZOOM & PINCH PREVENTION
+    // =====================================================
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // =====================================================
+    // 1. STORAGE KEYS & DEFAULT DATA
+    // =====================================================
+    const STORAGE_CONFIG_KEY = 'corefit_config_v3';
+    const STORAGE_ORDERS_KEY = 'corefit_orders_v3';
+    const STORAGE_COUNTER_KEY = 'corefit_counter_v3';
+
+    const DEFAULT_SLIDES = [
+      { id: 's1', label: '1. Xəyalındakı Forma', customImage: null, bg: 'linear-gradient(135deg, #2A211D 0%, #3D2E27 100%)', badge: 'COREFIT', title: 'Xəyalındakı Forma Artıq Əlçatandır', sub: 'Həm kişilər, həm qadınlar üçün gündəlik forma sistemi' },
+      { id: 's2', label: '2. İdman Zalına Vaxt Yoxdur?', customImage: null, bg: 'linear-gradient(135deg, #4A251B 0%, #2A211D 100%)', badge: 'HƏLLİ KƏŞF ET', title: 'İdman Zalına Vaxt Yoxdur?', sub: 'Artıq çəkidən yoruldunsa, həlli var.' },
+      { id: 's3', label: '3. CoreFit Nədir?', customImage: null, bg: 'linear-gradient(135deg, #3D2E27 0%, #1F1713 100%)', badge: 'COREFIT NƏDİR?', title: 'Dəriyə Uyğun • Rəqəmsal LED Ekran', sub: 'Dərmansız, zərərsiz • USB ilə şarj və naqilsiz' },
+      { id: 's4', label: '4. Vaxt İtirmədən Formada Qal', customImage: null, bg: 'linear-gradient(135deg, #5A3A29 0%, #2A211D 100%)', badge: 'RAHATLIĞI SEÇ', title: 'Vaxt İtirmədən Formada Qal', sub: 'İşdə • Evdə • İstirahətdə' },
+      { id: 's5', label: '5. Bu Gün Başla', customImage: null, bg: 'linear-gradient(135deg, #292524 0%, #3D2E27 100%)', badge: 'GÜNDƏLİK 1 SAAT', title: 'Bu Gün Başla, Fərqi Hiss Et!', sub: 'Unisex • Naqilsiz • Gündəlik 1 saat istifadə' },
+      { id: 's6', label: '6. Əvvəl / Sonra', customImage: null, bg: 'linear-gradient(135deg, #7F1D1D 0%, #2A211D 100%)', badge: 'ƏVVƏL / SONRA', title: 'Fərqi Öz Gözlərinlə Gör', sub: 'Daimi istifadə, düzgün qidalanma və hərəkətlə' },
+      { id: 's7', label: '7. 15 Gündə Dəyişim', customImage: null, bg: 'linear-gradient(135deg, #3D2E27 0%, #7F1D1D 100%)', badge: 'SƏN DƏ BAŞLA', title: '15 Gündə Dəyişim', sub: 'Özünə güvəni geri qaytar' }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      { name: 'Rəşad K.', city: 'Bakı', rating: 5.0, text: 'İşdən sonra idmana vaxtım olmurdu. COREFIT-i hər axşam 1 saat istifadə edirəm, qarın əzələlərimdə ciddi yığılma yarandı.' },
+      { name: 'Aysel M.', city: 'Sumqayıt', rating: 4.9, text: 'Qadınlar üçün bel incəltmədə çox effektlidir. Ev işləri görəndə rahat taxıram, heç bir narahatlıq yaratmır.' },
+      { name: 'Tural Ə.', city: 'Gəncə', rating: 4.3, text: 'Keyfiyyətli məhsuldur, USB ilə tez şarj olunur. İlk günlərdə orta rejimdə başlamaq daha rahatdır.' },
+      { name: 'Elvin S.', city: 'Bakı', rating: 4.8, text: '60 gün zəmanət olması məni arxayın etdi. 2 həftədir istifadə edirəm, nəticə artıq hiss olunur.' },
+      { name: 'Nigar H.', city: 'Xırdalan', rating: 4.0, text: 'Cütlük paketi aldıq, 20% endirim çox sərfəli oldu. Həm özüm, həm yoldaşım istifadə edirik.' },
+      { name: 'Ləman Q.', city: 'Bakı', rating: 4.9, text: 'Ailə paketi sifariş verdim. Çatdırılma sürətli idi, Birbank ödənişi və sifariş nömrəsi sistemi çox rahatdır.' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      title: 'COREFIT',
+      desc: 'COREFIT kişilərdə qarın əzələsi formalaşdırmaq, qadınlarda isə artıq piylərdən azad olub beli incəltmək üçün hazırlanmış naqilsiz və tam zərərsiz forma sistemidir.',
+      basePrice: 49.99,
+      oldSinglePrice: 69.99,
+      discount2: 20,
+      discount3: 30,
+      birbankCardNumber: '4169 7388 1234 5678',
+      birbankCardLabel: 'COREFIT Rəsmi Hesab',
+      waPhone: '+994 50 000 00 00',
+      webhookUrl: '',
+      bottomBannerImage: null,
+      slides: DEFAULT_SLIDES,
+      infoBlocks: [
+        {
+          title: 'İstifadə Qaydası',
+          content: 'COREFIT-i təmiz və quru dəri üzərinə bərkidin, mərkəzi LED paneldən özünüzə uyğun rejimi seçin. Gündəlik 1 saat istifadə tövsiyə olunur (evdə, işdə və ya istirahətdə).'
+        },
+        {
+          title: 'Təhlükəsizlik və Kimlərə Olmaz',
+          content: 'Heç bir əks təsiri yoxdur, tamamilə təhlükəsizdir. Yalnız hamilə qadınlar və qarın nahiyəsində yaxın vaxtlarda cərrahiyyə əməliyyatı keçirmiş şəxslər üçün uyğun deyil.'
+        },
+        {
+          title: '60 Gün Zəmanət və Geri Qaytarma',
+          content: 'Kişilərdə qarın əzələsi formalaşdırmaq, qadınlarda isə artıq piylərdən azad olub beli incəltmək üçün hazırlanmışdır. 60 gün ərzində təsirini görməsəniz və ya hər hansı problem yaranarsa, geri qaytarma zəmanəti mövcuddur.'
+        },
+        {
+          title: 'Çatdırılma Şərtləri',
+          content: 'Bakı, Sumqayıt və bütün bölgələrə sürətli və pulsuz çatdırılma mövcuddur.'
+        }
+      ],
+      faqs: [
+        { q: 'Gündə nə qədər istifadə etmək lazımdır?', a: 'Gündəlik 1 saat istifadə tövsiyə olunur. Evdə, işdə və ya istirahət zamanı rahatlıqla istifadə edə bilərsiniz.' },
+        { q: 'Hər hansı əks təsiri varmı?', a: 'Xeyr, COREFIT dərmansızdır və heç bir əks təsiri yoxdur. Yalnız hamilə qadınlar və qarın nahiyəsində yaxın vaxtlarda cərrahiyyə əməliyyatı keçirmiş şəxslər istifadə etməməlidir.' },
+        { q: '60 gün zəmanət necə işləyir?', a: '60 gün ərzində məhsulun təsirini görməsəniz və ya hər hansı nasazlıq yaranarsa, bizimlə əlaqə saxlayaraq geri qaytarma edə bilərsiniz.' },
+        { q: 'Çatdırılma neçə günə olur?', a: 'Bakı və Sumqayıta 1 iş günü ərzində, digər bölgələrə isə 1–3 iş günü ərzində pulsuz çatdırılır.' }
+      ]
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+        if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return [];
+    }
+
+    let state = {
+      config: loadConfig(),
+      orders: loadOrders(),
+      selectedQty: 1,
+      activeSlide: 0,
+      receiptDataUrl: null,
+      receiptFileName: '',
+      adminAuthed: false
+    };
+
+    function saveConfig() {
+      try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(state.config)); }
+      catch { showToast('Yaddaş limiti doldu, daha kiçik şəkil seçin', 'error'); }
+    }
+
+    function saveOrders() {
+      try { localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders)); }
+      catch (e) { console.error(e); }
+    }
+
+    function getNextOrderNumber() {
+      let last = parseInt(localStorage.getItem(STORAGE_COUNTER_KEY) || '1000', 10);
+      if (isNaN(last) || last < 1000) last = 1000;
+      const next = last + 1;
+      localStorage.setItem(STORAGE_COUNTER_KEY, String(next));
+      return next;
+    }
+
+    // =====================================================
+    // 2. VIEW SWITCHING (Product / Full-Screen Checkout / Admin)
+    // =====================================================
+    function switchView(viewName) {
+      document.getElementById('view-product').classList.toggle('hidden', viewName !== 'product');
+      document.getElementById('view-checkout').classList.toggle('hidden', viewName !== 'checkout');
+      document.getElementById('view-admin').classList.toggle('hidden', viewName !== 'admin');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =====================================================
+    // 3. HELPERS (Toast, Copy, Image Compression)
+    // =====================================================
+    function showToast(msg, type = 'dark') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-crimson text-white' : type === 'success' ? 'bg-emerald-700 text-white' : 'bg-espressodark text-white';
+      el.className = `${cls} text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl text-center animate-fade pointer-events-auto`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Kopyalandı ✓', 'success');
+      } catch {
+        showToast('Kopyalamaq mümkün olmadı', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function compressFile(file, maxDim = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (file.type === 'application/pdf') {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+          return;
+        }
+        const r = new FileReader();
+        r.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    // =====================================================
+    // 4. PRICING LOGIC
+    // =====================================================
+    function calcPricingForQty(qty) {
+      const base = Number(state.config.basePrice) || 49.99;
+      const d2 = Number(state.config.discount2) || 20;
+      const d3 = Number(state.config.discount3) || 30;
+      if (qty === 1) {
+        return { qty: 1, tag: 'Tək Paket', price: base, oldPrice: Number(state.config.oldSinglePrice) || 69.99, badge: '' };
+      }
+      if (qty === 2) {
+        const oldP = +(base * 2).toFixed(2);
+        return { qty: 2, tag: 'Cütlük Paketi', price: +(oldP * (1 - d2 / 100)).toFixed(2), oldPrice: oldP, badge: `${d2}% Endirim` };
+      }
+      const oldP = +(base * qty).toFixed(2);
+      return { qty, tag: qty === 3 ? 'Ailə Paketi' : `${qty} Ədəd Paket`, price: +(oldP * (1 - d3 / 100)).toFixed(2), oldPrice: oldP, badge: `${d3}% Endirim` };
+    }
+
+    // =====================================================
+    // 5. STOREFRONT RENDERING
+    // =====================================================
+    function renderSlideMarkup(slide) {
+      if (slide.customImage) {
+        return `<img src="${slide.customImage}" alt="${slide.label}" class="w-full h-full object-cover" />`;
+      }
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-between p-6 text-white text-center" style="background:${slide.bg}">
+          <span class="bg-crimson text-white text-[10px] font-extrabold px-3 py-1 rounded-full tracking-widest uppercase shadow">
+            ${slide.badge || 'COREFIT'}
+          </span>
+          <div class="my-auto w-full max-w-[240px]">
+            <svg viewBox="0 0 320 140" class="w-full drop-shadow-2xl">
+              <defs>
+                <linearGradient id="cfG" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#27272A"/>
+                  <stop offset="100%" stop-color="#09090B"/>
+                </linearGradient>
+              </defs>
+              <path d="M15,45 Q80,15 160,25 Q240,15 305,45 L305,95 Q240,125 160,115 Q80,125 15,95 Z" fill="url(#cfG)" stroke="#DC2626" stroke-width="2" stroke-opacity="0.75"/>
+              <rect x="44" y="42" width="38" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <rect x="39" y="63" width="43" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <rect x="44" y="84" width="38" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <rect x="238" y="42" width="38" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <rect x="238" y="63" width="43" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <rect x="238" y="84" width="38" height="14" rx="5" fill="#18181B" stroke="#DC2626" stroke-width="1.5"/>
+              <circle cx="160" cy="70" r="30" fill="#111827" stroke="#EF4444" stroke-width="2.5"/>
+              <circle cx="160" cy="70" r="22" fill="#030712" stroke="#22C55E" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="160" y="75" text-anchor="middle" fill="#4ADE80" font-family="monospace" font-size="15" font-weight="bold">88</text>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold leading-tight mb-1">${slide.title || 'COREFIT'}</h3>
+            <p class="text-xs text-white/80">${slide.sub || ''}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGallery() {
+      const slides = state.config.slides;
+      if (state.activeSlide >= slides.length) state.activeSlide = 0;
+      const current = slides[state.activeSlide] || slides[0];
+      document.getElementById('gallery-main').innerHTML = renderSlideMarkup(current);
+      document.getElementById('gallery-counter').textContent = `${state.activeSlide + 1} / ${slides.length}`;
+
+      const thumbsEl = document.getElementById('gallery-thumbs');
+      thumbsEl.innerHTML = slides.map((s, idx) => `
+        <button data-idx="${idx}" class="thumb-item shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition ${idx === state.activeSlide ? 'border-espresso scale-[1.03]' : 'border-transparent opacity-70'}">
+          ${s.customImage
+            ? `<img src="${s.customImage}" class="w-full h-full object-cover" />`
+            : `<div class="w-full h-full flex items-center justify-center text-[9px] font-bold text-white p-1 text-center leading-tight" style="background:${s.bg}">${s.label}</div>`
+          }
+        </button>
+      `).join('');
+
+      thumbsEl.querySelectorAll('.thumb-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSlide = Number(btn.dataset.idx);
+          renderGallery();
+        });
+      });
+    }
+
+    function renderPackages() {
+      const pkgs = [1, 2, 3].map(q => ({ ...calcPricingForQty(q), popular: q === 2 }));
+      const listEl = document.getElementById('package-list');
+      listEl.innerHTML = pkgs.map(p => {
+        const selected = p.qty === state.selectedQty;
+        return `
+          <div data-qty="${p.qty}" class="pkg-card relative cursor-pointer rounded-2xl p-3.5 border-2 transition ${selected ? 'border-espresso bg-warmbg shadow-xs' : 'border-borderwarm bg-white'}">
+            ${p.popular ? `<span class="absolute -top-2.5 right-3 bg-espresso text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">Ən Çox Seçilən</span>` : ''}
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${selected ? 'border-espresso' : 'border-stone-300'}">
+                  ${selected ? `<div class="w-2.5 h-2.5 rounded-full bg-espresso"></div>` : ''}
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-extrabold text-espressodark">${p.qty} Ədəd — ${p.tag}</span>
+                    ${p.badge ? `<span class="text-[10px] font-bold bg-crimson/10 text-crimson px-2 py-0.5 rounded-full">${p.badge}</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-stone-500 mt-0.5">Pulsuz çatdırılma daxildir</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-extrabold text-espressodark">${p.price.toFixed(2)} ₼</div>
+                ${p.oldPrice > p.price ? `<div class="text-xs text-stone-400 line-through">${p.oldPrice.toFixed(2)} ₼</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.pkg-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.selectedQty = Number(card.dataset.qty);
+          renderPackages();
+          updatePriceHeader();
+        });
+      });
+
+      updatePriceHeader();
+    }
+
+    function updatePriceHeader() {
+      const p = calcPricingForQty(state.selectedQty);
+      const discPct = Math.round((1 - p.price / p.oldPrice) * 100);
+      document.getElementById('display-price').textContent = `${p.price.toFixed(2)} ₼`;
+      document.getElementById('display-old-price').textContent = `${p.oldPrice.toFixed(2)} ₼`;
+      document.getElementById('display-discount-badge').textContent = `${discPct}% ENDİRİM`;
+      document.getElementById('cta-price-tag').textContent = `${p.price.toFixed(2)} ₼`;
+    }
+
+    function renderAccordions() {
+      document.getElementById('info-accordion').innerHTML = state.config.infoBlocks.map((b, i) => `
+        <div class="py-3">
+          <button class="acc-btn w-full flex items-center justify-between text-left gap-2" data-target="info-b-${i}">
+            <span class="text-sm font-bold text-espressodark flex items-center gap-2">
+              <span class="text-espresso text-xs">●</span> ${b.title}
+            </span>
+            <span class="acc-arrow text-stone-400 transition-transform">⌄</span>
+          </button>
+          <div id="info-b-${i}" class="hidden pt-2.5 pl-4 text-xs text-stone-600 leading-relaxed">${b.content}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('faq-accordion').innerHTML = state.config.faqs.map((f, i) => `
+        <div class="py-3.5">
+          <button class="acc-btn w-full flex items-center justify-between text-left gap-2" data-target="faq-b-${i}">
+            <span class="text-sm font-bold text-espressodark">${f.q}</span>
+            <span class="acc-arrow text-stone-400 transition-transform">⌄</span>
+          </button>
+          <div id="faq-b-${i}" class="hidden pt-2 text-xs text-stone-600 leading-relaxed">${f.a}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.acc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const body = document.getElementById(btn.dataset.target);
+          const arrow = btn.querySelector('.acc-arrow');
+          const open = !body.classList.contains('hidden');
+          body.classList.toggle('hidden');
+          arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+      });
+    }
+
+    function renderReviewsTrack() {
+      const track = document.getElementById('reviews-track');
+      track.innerHTML = DEFAULT_REVIEWS.map(r => {
+        const full = Math.floor(r.rating);
+        const stars = '★'.repeat(full) + (full < 5 ? '☆' : '');
+        return `
+          <div class="snap-center shrink-0 w-[82%] bg-beige rounded-2xl p-4 border border-borderwarm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-amber-500 text-sm tracking-tight">${stars}</span>
+                <span class="text-xs font-extrabold text-espressodark">${r.rating.toFixed(1)}</span>
+              </div>
+              <span class="text-[10px] font-bold bg-white/85 text-espresso px-2 py-0.5 rounded-full">✓ Təsdiqlənmiş</span>
+            </div>
+            <p class="text-xs text-espressodark leading-relaxed italic mb-2.5">"${r.text}"</p>
+            <p class="text-[11px] font-bold text-espresso">${r.name} • ${r.city}</p>
+          </div>
+        `;
+      }).join('');
+
+      const dotsEl = document.getElementById('review-dots');
+      dotsEl.innerHTML = DEFAULT_REVIEWS.map((_, i) => `
+        <span class="rev-dot h-1.5 rounded-full transition-all ${i === 0 ? 'w-4 bg-espresso' : 'w-1.5 bg-stone-300'}"></span>
+      `).join('');
+
+      track.addEventListener('scroll', () => {
+        const cardW = track.firstElementChild ? track.firstElementChild.offsetWidth + 12 : 280;
+        const activeIdx = Math.min(DEFAULT_REVIEWS.length - 1, Math.max(0, Math.round(track.scrollLeft / cardW)));
+        dotsEl.querySelectorAll('.rev-dot').forEach((d, idx) => {
+          d.className = `rev-dot h-1.5 rounded-full transition-all ${idx === activeIdx ? 'w-4 bg-espresso' : 'w-1.5 bg-stone-300'}`;
+        });
+      }, { passive: true });
+    }
+
+    function renderBottomBanner() {
+      const slot = document.getElementById('bottom-banner-slot');
+      if (state.config.bottomBannerImage) {
+        slot.innerHTML = `<img src="${state.config.bottomBannerImage}" alt="CoreFit Nədir?" class="w-full h-auto block" />`;
+        return;
+      }
+      slot.innerHTML = `
+        <div class="bg-beige p-5 text-center space-y-4">
+          <div>
+            <div class="w-10 h-1 bg-crimson mx-auto rounded-full mb-2"></div>
+            <h2 class="text-2xl font-black text-espressodark">CoreFit Nədir?</h2>
+            <p class="text-[11px] text-stone-600 mt-1">Gündəlik 1 saat istifadə • Heç bir əks təsiri yoxdur</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-left">
+            <div class="bg-white rounded-2xl p-3 border border-borderwarm">
+              <div class="text-crimson text-base mb-1">🪶</div>
+              <div class="text-xs font-extrabold text-espressodark">Dəriyə Uyğun və Təhlükəsiz</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-borderwarm">
+              <div class="text-crimson text-base mb-1">📟</div>
+              <div class="text-xs font-extrabold text-espressodark">Rəqəmsal LED Ekran</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-borderwarm">
+              <div class="text-crimson text-base mb-1">🛡️</div>
+              <div class="text-xs font-extrabold text-espressodark">Dərmansız & Zərərsiz</div>
+            </div>
+            <div class="bg-white rounded-2xl p-3 border border-borderwarm">
+              <div class="text-crimson text-base mb-1">🔌</div>
+              <div class="text-xs font-extrabold text-espressodark">USB ilə Şarj & Naqilsiz</div>
+            </div>
+          </div>
+          <button id="btn-bottom-cta" type="button" class="w-full bg-crimson hover:bg-red-800 text-white font-bold text-xs py-3.5 rounded-xl shadow transition">
+            İNDİ SİFARİŞ ET
+          </button>
+        </div>
+      `;
+      const bBtn = document.getElementById('btn-bottom-cta');
+      if (bBtn) {
+        bBtn.addEventListener('click', () => {
+          document.getElementById('packages-section').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    }
+
+    function updateUnreadBadge() {
+      const unread = state.orders.filter(o => o.status === 'Yeni').length;
+      document.getElementById('admin-unread-dot').classList.toggle('hidden', unread === 0);
+      document.getElementById('admin-orders-count').textContent = state.orders.length;
+    }
+
+    function renderAll() {
+      document.getElementById('product-title').textContent = state.config.title;
+      document.getElementById('product-desc').textContent = state.config.desc;
+      document.getElementById('birbank-card-number').textContent = state.config.birbankCardNumber;
+      document.getElementById('birbank-card-label').textContent = state.config.birbankCardLabel || 'COREFIT Rəsmi Hesab';
+      renderGallery();
+      renderPackages();
+      renderAccordions();
+      renderReviewsTrack();
+      renderBottomBanner();
+      updateUnreadBadge();
+    }
+
+    // =====================================================
+    // 6. GALLERY SWIPE & ARROWS
+    // =====================================================
+    document.getElementById('gallery-prev').addEventListener('click', () => {
+      state.activeSlide = (state.activeSlide - 1 + state.config.slides.length) % state.config.slides.length;
+      renderGallery();
+    });
+    document.getElementById('gallery-next').addEventListener('click', () => {
+      state.activeSlide = (state.activeSlide + 1) % state.config.slides.length;
+      renderGallery();
+    });
+
+    let gStartX = 0;
+    const gArea = document.getElementById('gallery-touch-area');
+    gArea.addEventListener('touchstart', e => { gStartX = e.touches[0].clientX; }, { passive: true });
+    gArea.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - gStartX;
+      if (Math.abs(dx) > 40) {
+        state.activeSlide = dx < 0
+          ? (state.activeSlide + 1) % state.config.slides.length
+          : (state.activeSlide - 1 + state.config.slides.length) % state.config.slides.length;
+        renderGallery();
+      }
+    });
+
+    // =====================================================
+    // 7. DEDICATED FULL-SCREEN CHECKOUT FLOW
+    // =====================================================
+    function updateCheckoutSummary() {
+      const p = calcPricingForQty(state.selectedQty);
+      document.getElementById('cart-summary-name').textContent = `${state.config.title} — ${p.qty} Ədəd (${p.tag})`;
+      document.getElementById('checkout-qty-val').textContent = p.qty;
+      document.getElementById('cart-summary-total').textContent = `${p.price.toFixed(2)} ₼`;
+
+      const pill = document.getElementById('checkout-discount-pill');
+      if (p.badge) {
+        pill.textContent = p.badge;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = p.qty;
+      badge.classList.remove('hidden');
+    }
+
+    function validateCheckoutForm() {
+      const fn = document.getElementById('input-firstname').value.trim();
+      const ln = document.getElementById('input-lastname').value.trim();
+      const dist = document.getElementById('input-district').value.trim();
+      const st = document.getElementById('input-street').value.trim();
+      const ph = document.getElementById('input-phone').value.trim();
+      const valid = Boolean(fn && ln && dist && st && ph.length >= 7 && state.receiptDataUrl);
+      document.getElementById('btn-complete-order').disabled = !valid;
+      return valid;
+    }
+
+    function openCheckoutView() {
+      updateCheckoutSummary();
+      document.getElementById('checkout-form-view').classList.remove('hidden');
+      document.getElementById('checkout-success-view').classList.add('hidden');
+      validateCheckoutForm();
+      switchView('checkout');
+    }
+
+    document.getElementById('btn-add-to-cart').addEventListener('click', openCheckoutView);
+    document.getElementById('btn-cart-open').addEventListener('click', openCheckoutView);
+    document.getElementById('btn-drawer-cart').addEventListener('click', () => {
+      document.getElementById('menu-drawer').classList.add('hidden');
+      openCheckoutView();
+    });
+    document.getElementById('btn-checkout-back').addEventListener('click', () => switchView('product'));
+    document.getElementById('btn-return-store').addEventListener('click', () => switchView('product'));
+
+    document.getElementById('btn-qty-minus').addEventListener('click', () => {
+      if (state.selectedQty > 1) {
+        state.selectedQty--;
+        updateCheckoutSummary();
+        renderPackages();
+      }
+    });
+    document.getElementById('btn-qty-plus').addEventListener('click', () => {
+      if (state.selectedQty < 10) {
+        state.selectedQty++;
+        updateCheckoutSummary();
+        renderPackages();
+      }
+    });
+
+    document.querySelectorAll('.req-field').forEach(inp => {
+      inp.addEventListener('input', validateCheckoutForm);
+    });
+
+    document.getElementById('btn-copy-card').addEventListener('click', () => {
+      const btn = document.getElementById('btn-copy-card');
+      copyText(state.config.birbankCardNumber, 'Kopyalandı ✓');
+      btn.textContent = 'Kopyalandı ✓';
+      setTimeout(() => { btn.textContent = 'Kopyala'; }, 1800);
+    });
+
+    document.getElementById('input-receipt').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressFile(file, 850, 0.72);
+        state.receiptDataUrl = dataUrl;
+        state.receiptFileName = file.name;
+        document.getElementById('receipt-empty-state').classList.add('hidden');
+        document.getElementById('receipt-preview-state').classList.remove('hidden');
+        document.getElementById('receipt-filename').textContent = file.name;
+        document.getElementById('receipt-thumb').src = file.type === 'application/pdf'
+          ? 'https://placehold.co/100x100/F7ECE4/3D2E27?text=PDF'
+          : dataUrl;
+        validateCheckoutForm();
+      } catch {
+        showToast('Qəbz faylı yüklənmədi', 'error');
+      }
+    });
+
+    document.getElementById('btn-remove-receipt').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.receiptDataUrl = null;
+      state.receiptFileName = '';
+      document.getElementById('input-receipt').value = '';
+      document.getElementById('receipt-empty-state').classList.remove('hidden');
+      document.getElementById('receipt-preview-state').classList.add('hidden');
+      validateCheckoutForm();
+    });
+
+    document.getElementById('btn-complete-order').addEventListener('click', () => {
+      if (!validateCheckoutForm()) return;
+
+      const firstName = document.getElementById('input-firstname').value.trim();
+      const lastName = document.getElementById('input-lastname').value.trim();
+      const city = document.getElementById('input-city').value;
+      const district = document.getElementById('input-district').value.trim();
+      const street = document.getElementById('input-street').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+
+      const orderNumber = getNextOrderNumber();
+      const p = calcPricingForQty(state.selectedQty);
+
+      const order = {
+        id: 'ord-' + Date.now(),
+        orderNumber,
+        createdAt: new Date().toISOString(),
+        firstName,
+        lastName,
+        city,
+        district,
+        street,
+        phone,
+        packageName: `${p.qty} Ədəd (${p.tag})`,
+        totalPrice: p.price,
+        status: 'Yeni',
+        receiptDataUrl: state.receiptDataUrl
+      };
+
+      state.orders.unshift(order);
+      saveOrders();
+      updateUnreadBadge();
+
+      if (state.config.webhookUrl) {
+        try {
+          fetch(state.config.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: `Yeni COREFIT sifarişi #${orderNumber} | ${firstName} ${lastName} | ${city} | ${p.price} ₼`
+            })
+          });
+        } catch {}
+      }
+
+      document.getElementById('confirmed-order-number').textContent = `#${orderNumber}`;
+      document.getElementById('confirmed-summary-box').innerHTML = `
+        <p><strong>Müştəri:</strong> ${firstName} ${lastName}</p>
+        <p><strong>Ünvan:</strong> ${city}, ${district}, ${street}</p>
+        <p><strong>Sifariş:</strong> ${order.packageName} — <strong class="text-crimson">${p.price.toFixed(2)} ₼</strong></p>
+      `;
+
+      document.getElementById('checkout-form-view').classList.add('hidden');
+      document.getElementById('checkout-success-view').classList.remove('hidden');
+      document.getElementById('cart-badge').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      // Reset receipt for next order
+      state.receiptDataUrl = null;
+      document.getElementById('input-receipt').value = '';
+      document.getElementById('receipt-empty-state').classList.remove('hidden');
+      document.getElementById('receipt-preview-state').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-order-num').addEventListener('click', () => {
+      const num = document.getElementById('confirmed-order-number').textContent;
+      copyText(num, `Sifariş nömrəsi (${num}) kopyalandı ✓`);
+    });
+
+    // =====================================================
+    // 8. MENU DRAWER
+    // =====================================================
+    const menuDrawer = document.getElementById('menu-drawer');
+    document.getElementById('btn-menu-open').addEventListener('click', () => menuDrawer.classList.remove('hidden'));
+    document.getElementById('btn-menu-close').addEventListener('click', () => menuDrawer.classList.add('hidden'));
+    document.getElementById('menu-backdrop').addEventListener('click', () => menuDrawer.classList.add('hidden'));
+    document.querySelectorAll('.menu-link').forEach(a => a.addEventListener('click', () => menuDrawer.classList.add('hidden')));
+
+    // =====================================================
+    // 9. ADMIN PANEL (PIN: 1234, FULL-SCREEN)
+    // =====================================================
+    const pinModal = document.getElementById('admin-pin-modal');
+
+    function requestAdminOpen() {
+      if (state.adminAuthed) {
+        openAdminView();
+      } else {
+        document.getElementById('input-admin-pin').value = '';
+        pinModal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('input-admin-pin').focus(), 80);
+      }
+    }
+
+    document.getElementById('btn-admin-open').addEventListener('click', requestAdminOpen);
+    document.getElementById('btn-footer-admin').addEventListener('click', requestAdminOpen);
+    document.getElementById('btn-pin-close').addEventListener('click', () => pinModal.classList.add('hidden'));
+    document.getElementById('admin-pin-backdrop').addEventListener('click', () => pinModal.classList.add('hidden'));
+
+    document.getElementById('btn-pin-submit').addEventListener('click', () => {
+      if (document.getElementById('input-admin-pin').value.trim() === '1234') {
+        state.adminAuthed = true;
+        pinModal.classList.add('hidden');
+        openAdminView();
+      } else {
+        showToast('Yanlış PIN kod (Standart: 1234)', 'error');
+      }
+    });
+
+    function openAdminView() {
+      renderAdminOrders();
+      populateAdminFields();
+      switchView('admin');
+    }
+
+    document.getElementById('btn-admin-close').addEventListener('click', () => switchView('product'));
+
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.admin-tab').forEach(b => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle('border-espresso', active);
+          b.classList.toggle('text-espresso', active);
+          b.classList.toggle('border-transparent', !active);
+          b.classList.toggle('text-stone-500', !active);
+        });
+        ['orders', 'payment', 'images', 'cms'].forEach(t => {
+          document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    function renderAdminOrders() {
+      const el = document.getElementById('admin-orders-list');
+      if (state.orders.length === 0) {
+        el.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-borderwarm text-xs text-stone-500">Hələ sifariş daxil olmayıb.</div>`;
+        return;
+      }
+      el.innerHTML = state.orders.map(o => `
+        <div class="bg-white rounded-2xl p-4 border border-borderwarm space-y-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-espresso">#${o.orderNumber}</span>
+            <select data-oid="${o.id}" class="ord-status text-[11px] font-bold px-2.5 py-1 rounded-lg border border-stone-200 bg-warmbg">
+              ${['Yeni', 'Təsdiqləndi', 'Yola çıxdı', 'Çatdırıldı'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+          <div class="text-xs text-stone-700 space-y-1">
+            <p><strong>Müştəri:</strong> ${o.firstName} ${o.lastName} (${o.phone})</p>
+            <p><strong>Ünvan:</strong> ${o.city}, ${o.district}, ${o.street}</p>
+            <p><strong>Paket:</strong> ${o.packageName} — <strong class="text-crimson">${Number(o.totalPrice).toFixed(2)} ₼</strong></p>
+            <p class="text-[10px] text-stone-400">${new Date(o.createdAt).toLocaleString('az-AZ')}</p>
+          </div>
+          <button data-oid="${o.id}" class="btn-view-rcpt w-full bg-beige hover:bg-[#EAD7CA] text-espresso font-bold text-xs py-2 rounded-xl transition">
+            🧾 Qəbzə Bax
+          </button>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('.ord-status').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const ord = state.orders.find(x => x.id === sel.dataset.oid);
+          if (ord) {
+            ord.status = sel.value;
+            saveOrders();
+            updateUnreadBadge();
+            showToast(`Status yeniləndi: ${sel.value}`, 'success');
+          }
+        });
+      });
+
+      el.querySelectorAll('.btn-view-rcpt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ord = state.orders.find(x => x.id === btn.dataset.oid);
+          if (!ord || !ord.receiptDataUrl) return;
+          document.getElementById('receipt-viewer-title').textContent = `Qəbz — Sifariş #${ord.orderNumber}`;
+          document.getElementById('receipt-viewer-img').src = ord.receiptDataUrl;
+          document.getElementById('receipt-viewer-modal').classList.remove('hidden');
+        });
+      });
+    }
+
+    document.getElementById('btn-close-receipt-viewer').addEventListener('click', () => {
+      document.getElementById('receipt-viewer-modal').classList.add('hidden');
+    });
+
+    function populateAdminFields() {
+      document.getElementById('admin-card-number').value = state.config.birbankCardNumber;
+      document.getElementById('admin-card-label').value = state.config.birbankCardLabel || '';
+      document.getElementById('admin-wa-phone').value = state.config.waPhone || '';
+      document.getElementById('admin-webhook-url').value = state.config.webhookUrl || '';
+
+      document.getElementById('cms-title').value = state.config.title;
+      document.getElementById('cms-desc').value = state.config.desc;
+      document.getElementById('cms-base-price').value = state.config.basePrice;
+      document.getElementById('cms-disc-2').value = state.config.discount2;
+      document.getElementById('cms-disc-3').value = state.config.discount3;
+
+      renderAdminImages();
+      renderAdminBlocks();
+    }
+
+    function renderAdminImages() {
+      const el = document.getElementById('admin-images-list');
+      el.innerHTML = state.config.slides.map((s, idx) => `
+        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-warmbg border border-stone-200">
+          <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-stone-200">
+            ${s.customImage
+              ? `<img src="${s.customImage}" class="w-full h-full object-cover" />`
+              : `<div class="w-full h-full flex items-center justify-center text-[8px] font-bold text-white p-1 text-center" style="background:${s.bg}">${idx + 1}</div>`
+            }
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-espressodark truncate">${s.label}</p>
+            <div class="flex items-center gap-1.5 mt-1">
+              <label class="bg-white border border-stone-300 px-2 py-1 rounded-md text-[10px] font-bold text-espresso cursor-pointer">
+                Dəyiş
+                <input type="file" accept="image/*" data-sidx="${idx}" class="adm-replace-img hidden" />
+              </label>
+              ${idx > 0 ? `<button data-sidx="${idx}" class="adm-move-up bg-white border border-stone-200 px-1.5 py-1 rounded-md text-[10px] font-bold">↑</button>` : ''}
+              ${state.config.slides.length > 1 ? `<button data-sidx="${idx}" class="adm-del-img text-[10px] font-bold text-crimson px-1.5 py-1">Sil</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('.adm-replace-img').forEach(inp => {
+        inp.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const idx = Number(inp.dataset.sidx);
+          state.config.slides[idx].customImage = await compressFile(file, 800, 0.72);
+          saveConfig();
+          renderGallery();
+          renderAdminImages();
+          showToast('Şəkil yeniləndi ✓', 'success');
+        });
+      });
+
+      el.querySelectorAll('.adm-move-up').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.sidx);
+          const arr = state.config.slides;
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          saveConfig();
+          renderGallery();
+          renderAdminImages();
+        });
+      });
+
+      el.querySelectorAll('.adm-del-img').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.config.slides.splice(Number(btn.dataset.sidx), 1);
+          saveConfig();
+          renderGallery();
+          renderAdminImages();
+          showToast('Şəkil silindi', 'dark');
+        });
+      });
+    }
+
+    document.getElementById('admin-add-slide-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const img = await compressFile(file, 800, 0.72);
+        state.config.slides.push({
+          id: 's-' + Date.now() + Math.random(),
+          label: `Şəkil ${state.config.slides.length + 1}`,
+          customImage: img,
+          bg: '#2A211D',
+          badge: 'COREFIT',
+          title: '',
+          sub: ''
+        });
+      }
+      saveConfig();
+      renderGallery();
+      renderAdminImages();
+      showToast(`${files.length} şəkil əlavə olundu ✓`, 'success');
+      e.target.value = '';
+    });
+
+    document.getElementById('admin-bottom-banner-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.config.bottomBannerImage = await compressFile(file, 900, 0.75);
+      saveConfig();
+      renderBottomBanner();
+      showToast('"CoreFit Nədir?" şəkli yeniləndi ✓', 'success');
+      e.target.value = '';
+    });
+
+    function renderAdminBlocks() {
+      const el = document.getElementById('cms-blocks-list');
+      el.innerHTML = state.config.infoBlocks.map((b, i) => `
+        <div class="p-3 rounded-xl bg-warmbg border border-stone-200 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="text" class="cms-b-title flex-1 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs font-bold" value="${b.title.replace(/"/g, '&quot;')}" />
+            <button data-bidx="${i}" class="btn-del-blk text-xs font-bold text-crimson px-1.5">Sil</button>
+          </div>
+          <textarea rows="2" class="cms-b-content w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs">${b.content}</textarea>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('.btn-del-blk').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.config.infoBlocks.splice(Number(btn.dataset.bidx), 1);
+          renderAdminBlocks();
+        });
+      });
+    }
+
+    document.getElementById('btn-add-info-block').addEventListener('click', () => {
+      state.config.infoBlocks.push({ title: 'Yeni Məlumat Bloku', content: 'Mətni bura yazın...' });
+      renderAdminBlocks();
+    });
+
+    document.getElementById('btn-save-payment').addEventListener('click', () => {
+      const num = document.getElementById('admin-card-number').value.trim();
+      if (!num) { showToast('Kart nömrəsini yazın', 'error'); return; }
+      state.config.birbankCardNumber = num;
+      state.config.birbankCardLabel = document.getElementById('admin-card-label').value.trim() || 'COREFIT Rəsmi Hesab';
+      saveConfig();
+      renderAll();
+      showToast('Birbank kartı yeniləndi ✓', 'success');
+    });
+
+    document.getElementById('btn-save-webhook').addEventListener('click', () => {
+      state.config.waPhone = document.getElementById('admin-wa-phone').value.trim();
+      state.config.webhookUrl = document.getElementById('admin-webhook-url').value.trim();
+      saveConfig();
+      showToast('Bildiriş ayarları yadda saxlanıldı ✓', 'success');
+    });
+
+    document.getElementById('btn-save-cms-pricing').addEventListener('click', () => {
+      state.config.title = document.getElementById('cms-title').value.trim() || 'COREFIT';
+      state.config.desc = document.getElementById('cms-desc').value.trim() || state.config.desc;
+      state.config.basePrice = parseFloat(document.getElementById('cms-base-price').value) || 49.99;
+      state.config.discount2 = parseFloat(document.getElementById('cms-disc-2').value) || 20;
+      state.config.discount3 = parseFloat(document.getElementById('cms-disc-3').value) || 30;
+      saveConfig();
+      renderAll();
+      showToast('Məzmun və qiymətlər yeniləndi ✓', 'success');
+    });
+
+    document.getElementById('btn-save-blocks').addEventListener('click', () => {
+      const titles = document.querySelectorAll('.cms-b-title');
+      const contents = document.querySelectorAll('.cms-b-content');
+      state.config.infoBlocks = Array.from(titles).map((t, i) => ({
+        title: t.value.trim() || 'Məlumat',
+        content: contents[i].value.trim()
+      }));
+      saveConfig();
+      renderAccordions();
+      showToast('Məlumat blokları yadda saxlanıldı ✓', 'success');
+    });
+
+    // =====================================================
+    // 10. INIT
+    // =====================================================
+    window.addEventListener('load', renderAll);
+  </script>
+</body>
+</html>
