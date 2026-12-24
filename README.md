@@ -1,2 +1,0 @@
-# CoreFit
-Məhsul satışı
